@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CanopyVision AI — Urban Tree Canopy & Green Cover Intelligence</title>
+    <meta name="description" content="AI-powered Urban Tree Canopy Mapping, Satellite NDVI Analysis, K-Means Vegetation Clustering, and Afforestation Action Planning System.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Ambient Glowing Background -->
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+    <div class="ambient-glow glow-3"></div>
+
+    <!-- ═══════════════════════════════ APP HEADER ═══════════════════════════════ -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i data-lucide="trees"></i>
+                </div>
+                <div>
+                    <div class="brand-row">
+                        <h1 class="brand-name">CanopyVision AI</h1>
+                        <span class="chip chip-violet">Problem Statement #77</span>
+                        <span class="chip chip-emerald" id="mlBadge">K-Means ML Engine</span>
+                    </div>
+                    <p class="brand-sub">Satellite NDVI Geospatial Mapping &amp; Urban Afforestation Decision Support System</p>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <!-- Live / Demo Status Pill -->
+                <div class="api-status" id="apiStatusPill" title="Backend Connection Status">
+                    <span class="pulse-dot"></span>
+                    <span id="apiStatusText">Initializing System…</span>
+                </div>
+
+                <!-- Guided Presentation Tour -->
+                <button id="btnAutoTour" class="btn btn-tour" title="Run Automated Presentation Tour for Judges & Professors">
+                    <i data-lucide="play-circle"></i> <span id="tourBtnText">Run AI Demo Tour</span>
+                </button>
+
+                <!-- Viva / Methodology Guide -->
+                <button id="btnOpenViva" class="btn btn-ghost btn-sm" title="View Project Architecture & Viva Defense Guide">
+                    <i data-lucide="graduation-cap"></i> Viva Guide
+                </button>
+
+                <!-- Export CSV -->
+                <button id="btnExportCSV" class="btn btn-ghost btn-sm" title="Download Complete Analysis as CSV">
+                    <i data-lucide="download"></i> Export CSV
+                </button>
+
+                <!-- Print / PDF Report -->
+                <button id="btnPrintReport" class="btn btn-ghost btn-sm" title="Print Executive Project Summary">
+                    <i data-lucide="printer"></i> Print Report
+                </button>
+
+                <!-- Import Custom CSV -->
+                <button id="btnOpenImport" class="btn btn-primary" title="Import Custom City Vegetation Dataset">
+                    <i data-lucide="upload-cloud"></i> Import Data
+                </button>
+
+                <!-- Revert to default -->
+                <button id="btnResetDefault" class="btn btn-outline btn-sm" style="display:none" title="Revert to Default Municipal Dataset">
+                    <i data-lucide="rotate-ccw"></i> Default Data
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ═══════════════════════════════ MAIN CONTENT ═══════════════════════════════ -->
+    <main class="page-body">
+
+        <!-- Active Dataset Banner -->
+        <div id="datasetBanner" class="dataset-banner glass" style="display:none">
+            <div class="banner-left">
+                <i data-lucide="database" class="text-emerald"></i>
+                <span>Active Dataset: <strong id="bannerFilename">—</strong> &nbsp;(<span id="bannerZoneCount">0</span> Municipal Zones Loaded)</span>
+            </div>
+            <button id="btnBannerReset" class="btn btn-outline btn-sm">
+                <i data-lucide="rotate-ccw"></i> Revert to Default Dataset
+            </button>
+        </div>
+
+        <!-- ─── CONTROLS & ANALYTICS BAR ─── -->
+        <section class="controls-bar glass">
+            <div class="ctrl-group">
+                <label><i data-lucide="network"></i> K-Means Clusters (k)</label>
+                <div class="ctrl-row">
+                    <select id="clusterSelect" class="form-select" title="Select number of unsupervised K-Means clusters">
+                        <option value="2">k = 2 (Low / High Cover)</option>
+                        <option value="3" selected>k = 3 (Low / Med / High Cover)</option>
+                        <option value="4">k = 4 (4-Tier Granular Zoning)</option>
+                        <option value="5">k = 5 (5-Tier Micro-Zoning)</option>
+                    </select>
+                    <button id="btnRecluster" class="btn btn-primary">
+                        <i data-lucide="refresh-cw"></i> Re-Cluster
+                    </button>
+                </div>
+            </div>
+
+            <div class="ctrl-group">
+                <label><i data-lucide="filter"></i> Canopy Filter</label>
+                <select id="categoryFilter" class="form-select">
+                    <option value="ALL">All Categories</option>
+                    <option value="Very Low">Very Low Canopy</option>
+                    <option value="Low">Low Canopy</option>
+                    <option value="Medium">Medium Canopy</option>
+                    <option value="Moderate">Moderate Canopy</option>
+                    <option value="High">High Canopy</option>
+                    <option value="Dense">Dense Canopy</option>
+                </select>
+            </div>
+
+            <div class="ctrl-group ctrl-search">
+                <label><i data-lucide="search"></i> Find Zone</label>
+                <div class="search-wrap">
+                    <input type="text" id="zoneSearch" class="form-input" placeholder="Search zone name or ID (e.g. Industrial, Z02)…">
+                    <button id="btnClearSearch" class="clear-btn" title="Clear Search">×</button>
+                </div>
+            </div>
+
+            <div class="ctrl-group ctrl-btn">
+                <label>&nbsp;</label>
+                <button id="btnResetView" class="btn btn-outline" title="Reset Zoom & Filters">
+                    <i data-lucide="maximize-2"></i> Reset View
+                </button>
+            </div>
+        </section>
+
+        <!-- ─── EXECUTIVE KPI METRIC CARDS ─── -->
+        <section class="kpi-row">
+            <!-- Monitored Zones -->
+            <div class="kpi-card glass kpi-zones">
+                <div class="kpi-top">
+                    <span class="kpi-label">Monitored Zones</span>
+                    <div class="kpi-icon"><i data-lucide="map-pin"></i></div>
+                </div>
+                <div class="kpi-val" id="kpiZones">20</div>
+                <div class="kpi-foot"><span id="kpiArea">226.9 km²</span> total municipal area</div>
+            </div>
+
+            <!-- Average Canopy Cover -->
+            <div class="kpi-card glass kpi-canopy">
+                <div class="kpi-top">
+                    <span class="kpi-label">City Avg Canopy Cover</span>
+                    <div class="kpi-icon text-emerald"><i data-lucide="trees"></i></div>
+                </div>
+                <div class="kpi-val text-emerald" id="kpiCanopy">--%</div>
+                <div class="kpi-foot">
+                    Target: <strong>30.0%</strong> &nbsp;
+                    <span class="chip chip-danger" id="canopyChip">Evaluating</span>
+                </div>
+            </div>
+
+            <!-- Critical Afforestation Priority -->
+            <div class="kpi-card glass kpi-priority">
+                <div class="kpi-top">
+                    <span class="kpi-label">Afforestation Priority</span>
+                    <div class="kpi-icon text-danger"><i data-lucide="alert-triangle"></i></div>
+                </div>
+                <div class="kpi-val text-danger" id="kpiPriority">--</div>
+                <div class="kpi-foot">Lowest: <strong id="kpiLowest">--</strong> (<span id="kpiLowestPct">--%</span>)</div>
+            </div>
+
+            <!-- Healthy Green Cover -->
+            <div class="kpi-card glass kpi-high">
+                <div class="kpi-top">
+                    <span class="kpi-label">Healthy Canopy Zones</span>
+                    <div class="kpi-icon text-emerald"><i data-lucide="shield-check"></i></div>
+                </div>
+                <div class="kpi-val text-emerald" id="kpiHigh">--</div>
+                <div class="kpi-foot">Highest: <strong id="kpiHighest">--</strong> (<span id="kpiHighestPct">--%</span>)</div>
+            </div>
+
+            <!-- Mean Urban NDVI & ML Silhouette -->
+            <div class="kpi-card glass kpi-ndvi">
+                <div class="kpi-top">
+                    <span class="kpi-label">Mean Urban NDVI</span>
+                    <div class="kpi-icon text-cyan"><i data-lucide="activity"></i></div>
+                </div>
+                <div class="kpi-val text-cyan" id="kpiNdvi">--</div>
+                <div class="kpi-foot">
+                    K-Means Silhouette: <strong id="kpiSil" class="text-emerald">--</strong>
+                    <span class="sil-tag" title="Silhouette Score measures how well-separated the K-Means clusters are (Scale -1 to +1)">[ML Quality]</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── GEOSPATIAL MAP & ANALYTICS CHARTS ─── -->
+        <div class="split-layout">
+
+            <!-- Left: GIS Map Panel with Google Maps -->
+            <section class="map-panel glass" id="mapSection">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <i data-lucide="map" class="text-emerald"></i>
+                        <h2>Geospatial Canopy Intelligence Map</h2>
+                    </div>
+
+                    <!-- Quick Map Layers Switcher -->
+                    <div class="map-layer-pills" id="mapLayerSwitcher">
+                        <button class="layer-pill active" data-layer="googleHybrid" title="High-Resolution Google Satellite + Road & City Labels">
+                            🗺️ Google Hybrid
+                        </button>
+                        <button class="layer-pill" data-layer="googleSat" title="Pure Google Satellite Imagery">
+                            🛰️ Google Satellite
+                        </button>
+                        <button class="layer-pill" data-layer="googleRoad" title="Crisp Google Maps Street View">
+                            🛣️ Google Streets
+                        </button>
+                        <button class="layer-pill" data-layer="darkMatter" title="Dark Cyberpunk GIS Theme">
+                            🌑 Dark Mode
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Zone Jump Dropdown on Map -->
+                <div class="map-subbar">
+                    <div class="map-quick-jump">
+                        <i data-lucide="crosshair" class="text-emerald"></i>
+                        <span>Jump to Zone:</span>
+                        <select id="mapZoneSelect" class="form-select form-select-sm">
+                            <option value="">-- Choose a zone to focus --</option>
+                        </select>
+                    </div>
+                    <div class="map-actions-group">
+                        <button id="btnCenterCity" class="btn btn-outline btn-xs" title="Reset Map to Center of Bengaluru City">
+                            <i data-lucide="compass"></i> Center City
+                        </button>
+                        <span class="hint-text">💡 Click any polygon to inspect afforestation action plan</span>
+                    </div>
+                </div>
+
+                <!-- Interactive Leaflet Map Box -->
+                <div id="canopyMap" class="map-box"></div>
+
+                <!-- Map Legend -->
+                <div class="map-legend">
+                    <div class="legend-item"><span class="leg-swatch swatch-low"></span> <strong>Critical Deficit (&lt;15%)</strong> &bull; Urgent Afforestation</div>
+                    <div class="legend-item"><span class="leg-swatch swatch-med"></span> <strong>Moderate (15–30%)</strong> &bull; Canopy Expansion</div>
+                    <div class="legend-item"><span class="leg-swatch swatch-high"></span> <strong>Healthy (&gt;30%)</strong> &bull; Mature Tree Conservation</div>
+                </div>
+            </section>
+
+            <!-- Right: Charts Column -->
+            <div class="charts-col">
+                <!-- Doughnut Category Chart -->
+                <div class="chart-card glass">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <i data-lucide="pie-chart" class="text-emerald"></i>
+                            <h3>K-Means Category Breakdown</h3>
+                        </div>
+                    </div>
+                    <div class="chart-wrap doughnut-wrap">
+                        <canvas id="doughnutChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Scatter Plot NDVI vs Canopy -->
+                <div class="chart-card glass">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <i data-lucide="scatter-chart" class="text-emerald"></i>
+                            <h3>NDVI vs Canopy Density Scatter</h3>
+                        </div>
+                        <span class="chip chip-neutral" style="font-size:.65rem">Quadrants</span>
+                    </div>
+                    <div class="chart-wrap scatter-wrap">
+                        <canvas id="scatterChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ─── BAR CHART SECTION ─── -->
+        <section class="bar-section glass">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <i data-lucide="bar-chart-3" class="text-emerald"></i>
+                    <h2>Canopy Coverage Distribution — All Municipal Zones</h2>
+                </div>
+                <div class="header-badges">
+                    <span class="chip chip-success">Green Line = 30% National Target</span>
+                    <span class="chip chip-neutral">Dashed Line = City Mean</span>
+                </div>
+            </div>
+            <div class="chart-wrap bar-wrap">
+                <canvas id="barChart"></canvas>
+            </div>
+        </section>
+
+        <!-- ─── AFFORESTATION ACTION PLAN SECTION (SUPERCHARGED) ─── -->
+        <section class="table-section glass" id="afforestationSection">
+            <div class="panel-header">
+                <div>
+                    <div class="panel-title">
+                        <i data-lucide="clipboard-list" class="text-emerald"></i>
+                        <h2>Afforestation Assessment &amp; Action Plan</h2>
+                    </div>
+                    <p class="panel-sub">
+                        Rule-based urban forestry directives mapped to unsupervised K-Means clusters. Click <strong>Focus</strong> to zoom and highlight the zone on the Google Map, or <strong>Blueprint</strong> to inspect native species recommendations.
+                    </p>
+                </div>
+                <div class="table-header-actions">
+                    <span class="chip chip-info" id="tableCount">— zones</span>
+                </div>
+            </div>
+
+            <!-- Priority Quick Filter Tabs -->
+            <div class="table-tabs">
+                <button class="table-tab active" data-tab="ALL">All Zones</button>
+                <button class="table-tab text-danger" data-tab="Critical">🚨 Critical Priority</button>
+                <button class="table-tab text-danger" data-tab="High">⚠️ High Priority</button>
+                <button class="table-tab text-amber" data-tab="Medium">🟡 Medium Priority</button>
+                <button class="table-tab text-emerald" data-tab="Low">🟢 Conservation (Low Priority)</button>
+            </div>
+
+            <div class="table-scroll">
+                <table class="data-table" id="zonesTable">
+                    <thead>
+                        <tr>
+                            <th data-sort="zone_id">Zone ID <i data-lucide="chevrons-up-down" class="sort-icon"></i></th>
+                            <th data-sort="name">Zone Name <i data-lucide="chevrons-up-down" class="sort-icon"></i></th>
+                            <th data-sort="category">Cluster Category <i data-lucide="chevrons-up-down" class="sort-icon"></i></th>
+                            <th data-sort="canopy_percent">Canopy Cover <i data-lucide="chevrons-up-down" class="sort-icon"></i></th>
+                            <th data-sort="mean_ndvi">Mean NDVI <i data-lucide="chevrons-up-down" class="sort-icon"></i></th>
+                            <th data-sort="area_km2">Area (km²) <i data-lucide="chevrons-up-down" class="sort-icon"></i></th>
+                            <th data-sort="population">Population <i data-lucide="chevrons-up-down" class="sort-icon"></i></th>
+                            <th data-sort="priority">Afforestation Priority <i data-lucide="chevrons-up-down" class="sort-icon"></i></th>
+                            <th>Targeted Urban Forestry Action</th>
+                            <th>Recommended Native Species</th>
+                            <th style="text-align:center;">Interactive Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ═══════════════════════════════ APP FOOTER ═══════════════════════════════ -->
+    <footer class="app-footer">
+        <div class="footer-inner">
+            <p><strong>CanopyVision AI</strong> — Urban Tree Canopy Mapping &amp; Green Cover Analyzer &bull; Problem Statement #77</p>
+            <p class="footer-note">
+                Engineered with Object-Oriented Python, Flask REST Architecture, Scikit-Learn K-Means Unsupervised ML, and Leaflet Geospatial Choropleth Mapping with Google Maps Satellites.
+            </p>
+        </div>
+        <div class="footer-meta">
+            <span class="chip chip-accent">B.Tech Engineering Project</span>
+            <span class="chip chip-emerald">Batch 2024–2028</span>
+        </div>
+    </footer>
+
+    <!-- ═══════════════════════ MODAL 1: CSV IMPORT ═══════════════════════ -->
+    <div id="importModal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-box glass" role="dialog">
+            <div class="modal-head">
+                <div class="panel-title">
+                    <i data-lucide="upload-cloud" class="text-emerald"></i>
+                    <h3>Import Custom City Vegetation Dataset</h3>
+                </div>
+                <button id="btnCloseImport" class="close-btn" title="Close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-desc">
+                    Upload <strong>any CSV vegetation or urban zone dataset</strong> (flexible column names supported — e.g. NDVI, canopy/tree cover %, ward/city/district names, or custom numeric metrics). The AI engine auto-maps columns, runs K-Means clustering, and builds dynamic map polygons.
+                </p>
+
+                <div id="dropZone" class="drop-zone">
+                    <i data-lucide="file-up" class="drop-icon"></i>
+                    <h4>Drag &amp; Drop your CSV here</h4>
+                    <p>or <button type="button" id="btnBrowse" class="link-btn">browse files</button></p>
+                    <input type="file" id="csvInput" accept=".csv" style="display:none">
+                    <div id="fileBadge" class="file-badge" style="display:none">
+                        <i data-lucide="check-circle" class="text-emerald"></i>
+                        <span id="fileName">file.csv</span>
+                        <span id="fileSize" class="file-size"></span>
+                    </div>
+                </div>
+
+                <div class="template-box">
+                    <div class="template-row">
+                        <span><i data-lucide="info"></i> Standard Column Structure:</span>
+                        <a id="templateLink" href="#" class="link-dl"><i data-lucide="download"></i> Download Blank Template</a>
+                    </div>
+                    <code>zone_id, zone_name, mean_ndvi, canopy_percent, area_km2, population</code>
+                </div>
+
+                <!-- Sample Pre-loaded Datasets for Instant Demonstration & Download -->
+                <div class="sample-preset-box">
+                    <div class="sample-preset-title"><i data-lucide="sparkles" class="text-emerald"></i> Ready-to-Use City Datasets (Download or Load):</div>
+                    <div class="sample-preset-list">
+                        <div class="preset-card">
+                            <div class="preset-meta">
+                                <strong>🏙️ Greater Hyderabad</strong>
+                                <span>20 Wards &bull; Charminar to KBR National Park</span>
+                            </div>
+                            <div class="preset-actions">
+                                <a href="sample_datasets/hyderabad_urban_canopy.csv" download="hyderabad_urban_canopy.csv" class="btn-dl-csv" title="Download CSV to Computer">
+                                    <i data-lucide="download"></i> Download CSV
+                                </a>
+                                <button type="button" class="preset-btn" data-preset="hyderabad" title="Load directly into AI Engine">
+                                    ⚡ Load Dataset
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="preset-card">
+                            <div class="preset-meta">
+                                <strong>🌊 Mumbai Metropolitan</strong>
+                                <span>20 Zones &bull; Dharavi to Sanjay Gandhi Forest</span>
+                            </div>
+                            <div class="preset-actions">
+                                <a href="sample_datasets/mumbai_metropolitan_canopy.csv" download="mumbai_metropolitan_canopy.csv" class="btn-dl-csv" title="Download CSV to Computer">
+                                    <i data-lucide="download"></i> Download CSV
+                                </a>
+                                <button type="button" class="preset-btn" data-preset="mumbai" title="Load directly into AI Engine">
+                                    ⚡ Load Dataset
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="preset-card">
+                            <div class="preset-meta">
+                                <strong>🏛️ Delhi-NCR Regional</strong>
+                                <span>20 Zones &bull; Heat Island &amp; Air Smog Analysis</span>
+                            </div>
+                            <div class="preset-actions">
+                                <a href="sample_datasets/delhi_ncr_tree_canopy.csv" download="delhi_ncr_tree_canopy.csv" class="btn-dl-csv" title="Download CSV to Computer">
+                                    <i data-lucide="download"></i> Download CSV
+                                </a>
+                                <button type="button" class="preset-btn" data-preset="delhi" title="Load directly into AI Engine">
+                                    ⚡ Load Dataset
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="importAlert" class="import-alert" style="display:none"></div>
+
+                <div class="modal-foot">
+                    <button id="btnCancelImport" class="btn btn-outline">Cancel</button>
+                    <button id="btnSubmitImport" class="btn btn-primary" disabled>
+                        <i data-lucide="sparkles"></i> Ingest &amp; Analyze with AI
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════ MODAL 2: AFFORESTATION BLUEPRINT MODAL ═══════════════════════ -->
+    <div id="blueprintModal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-box modal-box-lg glass" role="dialog">
+            <div class="modal-head">
+                <div>
+                    <div class="blueprint-head-row">
+                        <span id="bpZoneId" class="chip chip-neutral">Z00</span>
+                        <h3 id="bpZoneTitle" style="display:inline-block; margin-left:.5rem;">Zone Afforestation Blueprint</h3>
+                    </div>
+                    <span id="bpPriorityChip" class="chip chip-danger" style="margin-top:.4rem;">Critical Priority</span>
+                </div>
+                <button id="btnCloseBlueprint" class="close-btn" title="Close">&times;</button>
+            </div>
+            <div class="modal-body" id="blueprintModalBody">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════ MODAL 3: VIVA & ARCHITECTURE GUIDE ═══════════════════════ -->
+    <div id="vivaModal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-box modal-box-lg glass" role="dialog">
+            <div class="modal-head">
+                <div class="panel-title">
+                    <i data-lucide="graduation-cap" class="text-emerald"></i>
+                    <h3>Project Defense &amp; Viva Voce Guide — Problem Statement #77</h3>
+                </div>
+                <button id="btnCloseViva" class="close-btn" title="Close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="viva-tabs">
+                    <button class="viva-tab-btn active" data-viva="problem">1. Problem Statement</button>
+                    <button class="viva-tab-btn" data-viva="ml">2. Machine Learning (K-Means)</button>
+                    <button class="viva-tab-btn" data-viva="gis">3. Satellite &amp; GIS Pipeline</button>
+                    <button class="viva-tab-btn" data-viva="oop">4. OOP &amp; System Architecture</button>
+                </div>
+
+                <div class="viva-content" id="vivaProblemContent">
+                    <h4 class="viva-title">Urban Tree Canopy &amp; Green Cover Analyzer (PS #77)</h4>
+                    <p class="viva-p">Rapid urban expansion leads to severe urban heat islands (UHI), elevated air pollutants (PM2.5/PM10), and biodiversity loss. Traditional municipal surveys rely on manual, intermittent spot checks that fail to quantify tree cover city-wide.</p>
+                    <div class="viva-grid">
+                        <div class="viva-card">
+                            <strong>Objective</strong>
+                            <p>Build an automated geospatial AI platform that continuously ingests satellite vegetation data, clusters urban wards based on green density, and prescribes actionable afforestation directives.</p>
+                        </div>
+                        <div class="viva-card">
+                            <strong>Urban Forest Policy Target</strong>
+                            <p>National Forest Policy &amp; UN SDG 11 benchmarks mandate a minimum <strong>33.0%</strong> urban green cover. Zones below 20% are flagged as high vulnerability heat-islands.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="viva-content" id="vivaMlContent" style="display:none;">
+                    <h4 class="viva-title">Unsupervised K-Means Machine Learning Clustering</h4>
+                    <p class="viva-p">We employ Scikit-Learn's K-Means clustering to partition multidimensional vegetation features without subjective human bias.</p>
+                    <div class="viva-grid">
+                        <div class="viva-card">
+                            <strong>Feature Matrix $X$</strong>
+                            <p>Features: Normalized Mean NDVI and Canopy Percentage. Scaled using <code>StandardScaler</code> ($\mu=0, \sigma=1$) to prevent scale dominance.</p>
+                        </div>
+                        <div class="viva-card">
+                            <strong>Silhouette Evaluation Metric</strong>
+                            <p>Calculates cluster separation quality: $s = \frac{b - a}{\max(a, b)}$. Higher positive scores validate distinct urban vegetation tiers.</p>
+                        </div>
+                        <div class="viva-card">
+                            <strong>Dynamic Re-Clustering</strong>
+                            <p>Allows urban planners to test granular zoning ($k=2$ to $k=5$) dynamically via REST API calls without server restarts.</p>
+                        </div>
+                        <div class="viva-card">
+                            <strong>Deterministic Semantic Ordering</strong>
+                            <p>Clusters are automatically sorted by ascending cluster mean canopy cover and mapped to semantic labels ("Low", "Medium", "High").</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="viva-content" id="vivaGisContent" style="display:none;">
+                    <h4 class="viva-title">Geospatial Satellite &amp; NDVI Pipeline</h4>
+                    <p class="viva-p">How satellite data transforms into municipal intelligence:</p>
+                    <div class="viva-grid">
+                        <div class="viva-card">
+                            <strong>NDVI Formula</strong>
+                            <code>NDVI = (NIR - Red) / (NIR + Red)</code>
+                            <p style="margin-top:.4rem;">Values range from -1.0 (water/concrete) to +1.0 (dense photosynthesis). In Sentinel-2, NIR is Band 8 and Red is Band 4.</p>
+                        </div>
+                        <div class="viva-card">
+                            <strong>GeoJSON Boundary Fusion</strong>
+                            <p>The backend dynamically enriches GeoJSON administrative boundary polygons with real-time ML cluster classifications and afforestation rules.</p>
+                        </div>
+                        <div class="viva-card">
+                            <strong>Google Maps Satellite Integration</strong>
+                            <p>Leaflet.js renders live photorealistic Google Satellite and Google Hybrid tiles, enabling visual verification of street canopies.</p>
+                        </div>
+                        <div class="viva-card">
+                            <strong>Area-Weighted City Average</strong>
+                            <code>Avg = Sum(Canopy_i * Area_i) / Sum(Area_i)</code>
+                            <p style="margin-top:.4rem;">Prevents small wards from skewing municipal urban forest estimates.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="viva-content" id="vivaOopContent" style="display:none;">
+                    <h4 class="viva-title">Object-Oriented Design &amp; Decoupled Architecture</h4>
+                    <p class="viva-p">Clean, production-grade OOP design principles required by problem statement:</p>
+                    <div class="viva-grid">
+                        <div class="viva-card">
+                            <strong><code>CityZone</code> Model</strong>
+                            <p>Domain entity encapsulating zone identity, geographical area, population, NDVI, canopy %, cluster ID, and recommendation state.</p>
+                        </div>
+                        <div class="viva-card">
+                            <strong><code>CanopyAnalyzer</code> Engine</strong>
+                            <p>Encapsulates municipal statistical calculations: area-weighted average canopy, NDVI means, ranking, and KPI aggregation.</p>
+                        </div>
+                        <div class="viva-card">
+                            <strong><code>ClusteringModel</code> ML Class</strong>
+                            <p>Encapsulates Scikit-Learn K-Means, standard feature scaling, deterministic cluster ordering, and silhouette scoring.</p>
+                        </div>
+                        <div class="viva-card">
+                            <strong><code>PlantingRecommender</code> Rule Engine</strong>
+                            <p>Expert rule-based system translating ML cluster categories into prioritized urban forestry interventions and tree species blueprints.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-foot">
+                    <button id="btnCloseVivaFoot" class="btn btn-primary">Close Guide</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════ TOAST NOTIFICATION CONTAINER ═══════════════════════ -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Leaflet & Chart.js CDNs -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <!-- Main Application JavaScript -->
+    <script src="js/dashboard.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

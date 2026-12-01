@@ -1,0 +1,21 @@
+1zone_id,zone_name,mean_ndvi,canopy_percent,area_km2,population
+MUM01,Nariman Point & Fort,0.14,7.2,5.2,140000
+MUM02,Dharavi Central Zone,0.09,3.8,4.8,380000
+MUM03,Bandra-Kurla Complex (BKC),0.22,14.5,7.5,85000
+MUM04,Sanjay Gandhi National Park Buffer,0.78,68.4,24.0,15000
+MUM05,Aarey Milk Colony Reserve,0.71,59.2,16.5,28000
+MUM06,Dadar Cultural Core,0.18,11.0,6.0,195000
+MUM07,Andheri East MIDC Industrial,0.12,5.9,12.8,160000
+MUM08,Thane Creek Mangrove Sanctuary,0.64,52.0,18.2,22000
+MUM09,Colaba Navy Waterfront,0.38,27.5,6.8,62000
+MUM10,Malad West Residential,0.31,20.8,11.4,175000
+MUM11,Powai Lake Enclave,0.58,46.5,9.6,72000
+MUM12,Ghatkopar Industrial Zone,0.13,6.8,10.2,145000
+MUM13,Chembur Refinery Belt,0.11,5.5,14.0,130000
+MUM14,Borivali National Park Fringe,0.62,51.5,13.5,82000
+MUM15,Vashi Navi Mumbai Node,0.36,25.0,15.0,115000
+MUM16,Juhu Coastal Boulevard,0.29,18.4,8.0,98000
+MUM17,Worli Seaface District,0.24,15.2,5.9,110000
+MUM18,Kurla Transit Junction,0.15,8.1,7.2,220000
+MUM19,Goregaon Film City Hills,0.67,56.4,11.8,35000
+MUM20,Kandivali Industrial Sub-sector,0.16,9.5,10.5,155000

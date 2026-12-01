@@ -1,0 +1,21 @@
+zone_id,zone_name,mean_ndvi,canopy_percent,area_km2,population
+DEL01,Connaught Place Core,0.22,14.8,5.8,95000
+DEL02,Lutyens Bungalow Zone,0.61,49.5,12.0,35000
+DEL03,Okhla Industrial Phase I & II,0.11,5.4,14.2,110000
+DEL04,Asola Bhatti Wildlife Sanctuary,0.74,64.0,26.5,12000
+DEL05,Central Ridge Reserved Forest,0.69,58.2,15.0,18000
+DEL06,Chandni Chowk Old Walled City,0.08,3.5,4.2,260000
+DEL07,Wazirpur Industrial Area,0.10,4.8,8.5,85000
+DEL08,Dwarka Sub-city Sector 1-12,0.35,24.0,18.0,165000
+DEL09,Rohini Sector 1-16,0.30,19.8,16.5,185000
+DEL10,Hauz Khas Deer Park Enclave,0.56,44.0,7.4,48000
+DEL11,Mayur Vihar & Yamuna Floodplain,0.42,31.0,13.8,140000
+DEL12,Anand Vihar ISBT & Rail Zone,0.14,7.9,9.0,175000
+DEL13,Noida Sector 62 Institutional,0.33,22.5,11.2,78000
+DEL14,Gurgaon Cyber City DLF,0.26,17.2,15.4,92000
+DEL15,Jawaharlal Nehru University (JNU),0.66,55.4,8.2,22000
+DEL16,Karol Bagh Commercial,0.16,9.2,6.0,190000
+DEL17,Lodhi Estate & Gardens,0.58,46.8,6.5,28000
+DEL18,Najafgarh Drain Urban Buffer,0.19,11.2,17.0,130000
+DEL19,Vasant Kunj Ridge Fringe,0.52,41.5,10.5,64000
+DEL20,Shahdara Industrial Pocket,0.12,6.1,7.8,195000

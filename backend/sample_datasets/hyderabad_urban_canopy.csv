@@ -1,0 +1,21 @@
+zone_id,zone_name,mean_ndvi,canopy_percent,area_km2,population
+HYD01,Charminar Old City,0.12,6.4,8.5,210000
+HYD02,Sanathnagar Industrial Estate,0.11,5.2,9.8,95000
+HYD03,Jeedimetla Industrial Area,0.14,7.8,12.4,78000
+HYD04,KBR National Park Buffer,0.72,62.5,7.2,24000
+HYD05,Jubilee Hills Green Ridge,0.59,48.0,11.0,42000
+HYD06,HITEC City Cyber Towers,0.28,19.5,14.5,135000
+HYD07,Gachibowli Financial District,0.36,26.2,16.8,88000
+HYD08,Osmania University Campus,0.65,54.2,8.9,31000
+HYD09,Secunderabad Cantonment,0.52,41.8,15.6,68000
+HYD10,Begumpet Airport Enclave,0.34,22.0,6.4,75000
+HYD11,Musi Riverfront Corridor,0.19,11.5,10.2,165000
+HYD12,Kukatpally Housing Board,0.22,13.8,13.0,190000
+HYD13,Uppal Logistics & Stadium,0.25,16.0,11.8,110000
+HYD14,Shamshabad Airport Eco-Zone,0.44,32.5,22.0,45000
+HYD15,Durgam Cheruvu Lake Enclave,0.48,37.0,5.8,52000
+HYD16,Ameerpet Commercial Hub,0.15,8.9,4.6,180000
+HYD17,LB Nagar Suburbs,0.31,21.4,14.0,125000
+HYD18,Miyapur Urban Extension,0.33,23.8,12.5,98000
+HYD19,Gandipet Reservoir Catchment,0.68,57.0,19.4,22000
+HYD20,Banjara Hills Canyon,0.55,44.5,9.2,58000
